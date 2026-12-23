@@ -1,0 +1,38 @@
+package com.battleworld;
+
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+
+public class Battleworld implements ModInitializer {
+	public static final EntityType<BwMob> GERGASI = register("gergasi", 2.2f, 3.0f, 150, 0.23, 12);
+	public static final EntityType<BwMob> KADAL = register("kadal", 1.3f, 1.1f, 30, 0.28, 5);
+	public static final EntityType<BwMob> NGENGAT = register("ngengat", 1.4f, 2.2f, 20, 0.3, 4);
+	public static final EntityType<BwMob> CACING = register("cacing", 1.0f, 1.0f, 40, 0.2, 7);
+	public static final EntityType<BwMob> PEMULUNG = register("pemulung", 0.7f, 2.1f, 20, 0.3, 4);
+
+	public static Identifier id(String path) {
+		return Identifier.fromNamespaceAndPath("battleworld", path);
+	}
+
+	private static EntityType<BwMob> register(String name, float width, float height, double hp, double speed, double damage) {
+		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, id(name));
+		EntityType<BwMob> type = Registry.register(BuiltInRegistries.ENTITY_TYPE, key,
+				EntityType.Builder.<BwMob>of(BwMob::new, MobCategory.MISC).sized(width, height).build(key));
+		FabricDefaultAttributeRegistry.register(type, BwMob.createMobAttributes()
+				.add(Attributes.MAX_HEALTH, hp).add(Attributes.MOVEMENT_SPEED, speed)
+				.add(Attributes.ATTACK_DAMAGE, damage).add(Attributes.FOLLOW_RANGE, 32));
+		return type;
+	}
+
+	@Override
+	public void onInitialize() {
+	}
+}

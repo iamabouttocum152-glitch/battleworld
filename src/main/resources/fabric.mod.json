@@ -1,0 +1,21 @@
+{
+ "schemaVersion": 1,
+ "id": "battleworld",
+ "version": "${version}",
+ "name": "Battleworld",
+ "environment": "*",
+ "entrypoints": {
+  "main": [
+   "com.battleworld.Battleworld"
+  ],
+  "client": [
+   "com.battleworld.client.BattleworldClient"
+  ]
+ },
+ "depends": {
+  "fabricloader": ">=0.20.1",
+  "minecraft": "~26.3",
+  "java": ">=25",
+  "fabric-api": "*"
+ }
+}

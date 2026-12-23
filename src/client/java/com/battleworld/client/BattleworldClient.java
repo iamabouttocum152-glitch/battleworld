@@ -1,0 +1,62 @@
+package com.battleworld.client;
+
+import java.util.function.Function;
+
+import com.battleworld.Battleworld;
+import com.battleworld.BwMob;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntityType;
+
+public class BattleworldClient implements ClientModInitializer {
+	@Override
+	public void onInitializeClient() {
+		add(Battleworld.GERGASI, "gergasi", GergasiModel::create, GergasiModel::new, 1.1f);
+		add(Battleworld.KADAL, "kadal", KadalModel::create, KadalModel::new, 0.65f);
+		add(Battleworld.NGENGAT, "ngengat", NgengatModel::create, NgengatModel::new, 0.7f);
+		add(Battleworld.CACING, "cacing", CacingModel::create, CacingModel::new, 0.5f);
+		add(Battleworld.PEMULUNG, "pemulung", PemulungModel::create, PemulungModel::new, 0.35f);
+	}
+
+	private static void add(EntityType<BwMob> type, String name, ModelLayerRegistry.TexturedLayerDefinitionProvider layer,
+			Function<ModelPart, EntityModel<BwState>> model, float shadow) {
+		ModelLayerLocation location = new ModelLayerLocation(Battleworld.id(name), "main");
+		ModelLayerRegistry.registerModelLayer(location, layer);
+		EntityRenderers.register(type, context -> new Renderer(context, model.apply(context.bakeLayer(location)), shadow, name));
+	}
+
+	private static class Renderer extends MobRenderer<BwMob, BwState, EntityModel<BwState>> {
+		private final Identifier texture;
+
+		Renderer(EntityRendererProvider.Context context, EntityModel<BwState> model, float shadow, String name) {
+			super(context, model, shadow);
+			texture = Battleworld.id("textures/entity/" + name + ".png");
+		}
+
+		@Override
+		public BwState createRenderState() {
+			return new BwState();
+		}
+
+		@Override
+		public void extractRenderState(BwMob entity, BwState state, float partialTick) {
+			super.extractRenderState(entity, state, partialTick);
+			for (int i = 0; i < state.anims.length; i++) {
+				state.anims[i].copyFrom(entity.anims[i]);
+			}
+		}
+
+		@Override
+		public Identifier getTextureLocation(BwState state) {
+			return texture;
+		}
+	}
+}
