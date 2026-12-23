@@ -159,6 +159,7 @@ public class PemulungModel extends EntityModel<BwState> {
 	@Override
 	public void setupAnim(BwState state) {
 		super.setupAnim(state);
+		root().getChild("badan").xRot += net.minecraft.util.Mth.sin(state.ageInTicks * 0.07f) * 0.02f;
 		float swing = net.minecraft.util.Mth.cos(state.walkAnimationPos * 0.6f) * state.walkAnimationSpeed;
 		root().getChild("kaki_kiri").xRot += swing;
 		root().getChild("kaki_kanan").xRot -= swing;

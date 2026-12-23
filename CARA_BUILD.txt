@@ -1,6 +1,4 @@
-1. Upload SEMUA isi folder ini ke repo GitHub baru (termasuk folder .github yang tersembunyi).
-2. Buka tab Actions, tunggu workflow "build" selesai, lalu unduh Artifacts (berisi file .jar).
-   Kalau merah, salin pesan error Java-nya dan kirim ke chat.
-3. Pasang jar + Fabric API di Minecraft 26.3.
-4. Coba di dunia kreatif: /summon battleworld:gergasi  (juga kadal, ngengat, cacing, pemulung)
-   Gunakan mode survival supaya mob menyerang.
+Timpa isi repo dengan folder ini, tunggu Actions, pasang jar baru.
+Buat DUNIA BARU (kreatif, cheat aktif), lalu:
+  /execute in battleworld:battleworld run spreadplayers 0 0 0 200 false @s
+Pindah ke survival supaya mob menyerang.

@@ -1,0 +1,147 @@
+{
+ "attributes": {
+  "minecraft:visual/sky_color": "#7fbf3f",
+  "minecraft:visual/fog_color": "#8fae4a",
+  "minecraft:visual/cloud_color": "#cc9aa85a",
+  "minecraft:visual/fog_start_distance": 8.0,
+  "minecraft:visual/fog_end_distance": 110.0,
+  "minecraft:visual/water_fog_color": "#3f6b12",
+  "minecraft:visual/ambient_particles": [
+   {
+    "particle": {
+     "type": "minecraft:mycelium"
+    },
+    "probability": 0.02
+   },
+   {
+    "particle": {
+     "type": "minecraft:white_ash"
+    },
+    "probability": 0.03
+   },
+   {
+    "particle": {
+     "type": "minecraft:campfire_cosy_smoke"
+    },
+    "probability": 0.0004
+   }
+  ],
+  "minecraft:gameplay/natural_mob_spawns": {
+   "modifier": "overlay",
+   "argument": {
+    "spawn_costs": {},
+    "spawns_by_category": {
+     "monster": [
+      {
+       "type": "battleworld:kadal",
+       "count": 2,
+       "weight": 40
+      },
+      {
+       "type": "battleworld:ngengat",
+       "count": 1,
+       "weight": 25
+      },
+      {
+       "type": "battleworld:cacing",
+       "count": 1,
+       "weight": 20
+      },
+      {
+       "type": "battleworld:gergasi",
+       "count": 1,
+       "weight": 3
+      }
+     ],
+     "creature": [
+      {
+       "type": "battleworld:pemulung",
+       "count": 2,
+       "weight": 10
+      }
+     ]
+    }
+   }
+  }
+ },
+ "carvers": [
+  "minecraft:cave",
+  "minecraft:cave_extra_underground",
+  "minecraft:canyon"
+ ],
+ "downfall": 0.9,
+ "effects": {
+  "water_color": "#6fd12e",
+  "grass_color": "#7a8a3a",
+  "foliage_color": "#6f8f2a",
+  "dry_foliage_color": "#7b5334"
+ },
+ "features": [
+  [],
+  [
+   "minecraft:lake_lava_underground",
+   "minecraft:lake_lava_surface"
+  ],
+  [
+   "minecraft:amethyst_geode"
+  ],
+  [
+   "minecraft:fossil_upper",
+   "minecraft:fossil_lower",
+   "minecraft:monster_room",
+   "minecraft:monster_room_deep"
+  ],
+  [],
+  [],
+  [
+   "minecraft:ore_dirt",
+   "minecraft:ore_gravel",
+   "minecraft:ore_granite_upper",
+   "minecraft:ore_granite_lower",
+   "minecraft:ore_diorite_upper",
+   "minecraft:ore_diorite_lower",
+   "minecraft:ore_andesite_upper",
+   "minecraft:ore_andesite_lower",
+   "minecraft:ore_tuff",
+   "minecraft:ore_coal_upper",
+   "minecraft:ore_coal_lower",
+   "minecraft:ore_iron_upper",
+   "minecraft:ore_iron_middle",
+   "minecraft:ore_iron_small",
+   "minecraft:ore_gold",
+   "minecraft:ore_gold_lower",
+   "minecraft:ore_redstone",
+   "minecraft:ore_redstone_lower",
+   "minecraft:ore_diamond",
+   "minecraft:ore_diamond_medium",
+   "minecraft:ore_diamond_large",
+   "minecraft:ore_diamond_buried",
+   "minecraft:ore_lapis",
+   "minecraft:ore_lapis_buried",
+   "minecraft:ore_copper",
+   "minecraft:underwater_magma",
+   "minecraft:disk_clay"
+  ],
+  [],
+  [
+   "minecraft:spring_water",
+   "minecraft:spring_lava"
+  ],
+  [
+   "battleworld:pohon_kristal",
+   "battleworld:pohon_lumut",
+   "battleworld:jamur_raksasa",
+   "battleworld:batu_lumut",
+   "battleworld:bongkah_kristal",
+   "battleworld:tong_limbah",
+   "minecraft:patch_grass_normal",
+   "minecraft:patch_dead_bush",
+   "minecraft:brown_mushroom_swamp"
+  ],
+  [
+   "minecraft:freeze_top_layer"
+  ]
+ ],
+ "has_precipitation": false,
+ "temperature": 0.8
+}

@@ -162,6 +162,9 @@ public class KadalModel extends EntityModel<BwState> {
 	@Override
 	public void setupAnim(BwState state) {
 		super.setupAnim(state);
+		root().getChild("ekor").yRot += net.minecraft.util.Mth.sin(state.ageInTicks * 0.15f) * 0.25f;
+		root().getChild("kepala").xRot += net.minecraft.util.Mth.sin(state.ageInTicks * 0.08f) * 0.06f;
+		root().getChild("kaki").zRot += net.minecraft.util.Mth.sin(state.walkAnimationPos * 0.8f) * state.walkAnimationSpeed * 0.05f;
 		for (int i = 0; i < baked.length; i++) {
 			baked[i].apply(state.anims[i], state.ageInTicks);
 		}

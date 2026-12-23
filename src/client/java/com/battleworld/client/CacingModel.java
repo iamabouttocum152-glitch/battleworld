@@ -173,6 +173,9 @@ public class CacingModel extends EntityModel<BwState> {
 	@Override
 	public void setupAnim(BwState state) {
 		super.setupAnim(state);
+		for (int s = 0; s < 5; s++) {
+			root().getChild("ruas" + s).x += net.minecraft.util.Mth.sin(state.ageInTicks * 0.2f - s) * 1.2f;
+		}
 		for (int i = 0; i < baked.length; i++) {
 			baked[i].apply(state.anims[i], state.ageInTicks);
 		}

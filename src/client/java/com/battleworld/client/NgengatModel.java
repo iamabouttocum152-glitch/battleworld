@@ -176,6 +176,9 @@ public class NgengatModel extends EntityModel<BwState> {
 	@Override
 	public void setupAnim(BwState state) {
 		super.setupAnim(state);
+		float flap = net.minecraft.util.Mth.sin(state.ageInTicks * 0.9f) * 0.7f;
+		root().getChild("sayap_kiri").zRot += flap;
+		root().getChild("sayap_kanan").zRot -= flap;
 		for (int i = 0; i < baked.length; i++) {
 			baked[i].apply(state.anims[i], state.ageInTicks);
 		}
