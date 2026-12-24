@@ -1,4 +1,5 @@
-Timpa isi repo dengan folder ini, tunggu Actions, pasang jar baru.
-Buat DUNIA BARU (kreatif, cheat aktif), lalu:
-  /execute in battleworld:battleworld run spreadplayers 0 0 0 200 false @s
-Pindah ke survival supaya mob menyerang.
+Hapus isi repo lama, upload folder ini, tunggu Actions. Buat DUNIA BARU (cheat aktif).
+/execute in battleworld:battleworld run spreadplayers 0 0 0 200 false @s
+/locate biome battleworld:gurun_perang
+/locate structure battleworld:kamp_rimba  (juga kota_runtuh, kamp_bunker, benteng_runtuh)
+Spawn egg dan blok ada di tab kreatif "Battleworld".
