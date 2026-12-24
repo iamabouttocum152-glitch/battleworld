@@ -42,12 +42,17 @@ public class BwMob extends PathfinderMob {
 
 	public BwMob(EntityType<? extends BwMob> type, Level level) {
 		super(type, level);
-		if (type == Battleworld.NGENGAT) setNoGravity(true);
+		if (type == Battleworld.NGENGAT || type == Battleworld.BURUNG) setNoGravity(true);
 	}
 
 	// {lama animasi, tick kena} per gerakan
 	private int[] timing(int move) {
 		int[][] t;
+		if (getType() == Battleworld.TIRAN) return new int[][] {{40, 19}, {40, 12}, {52, 6}}[move];
+		if (getType() == Battleworld.ANJING) return new int[][] {{24, 12}, {40, 21}, {40, 12}}[move];
+		if (getType() == Battleworld.BURUNG) return new int[][] {{48, 22}, {40, 16}, {52, 8}}[move];
+		if (getType() == Battleworld.KALAJENGKING) return new int[][] {{32, 15}, {52, 40}, {52, 10}}[move];
+		if (getType() == Battleworld.TABIB) return new int[][] {{32, 15}, {36, 19}, {44, 8}}[move];
 		if (getType() == Battleworld.GERGASI) t = new int[][] {{40, 21}, {44, 27}, {56, 8}};
 		else if (getType() == Battleworld.KADAL) t = new int[][] {{32, 14}, {26, 12}, {48, 10}};
 		else if (getType() == Battleworld.NGENGAT) t = new int[][] {{44, 10}, {44, 20}, {52, 8}};
@@ -58,6 +63,11 @@ public class BwMob extends PathfinderMob {
 
 	// jarak pakai serangan 1 dan 2
 	private double range(int move) {
+		if (getType() == Battleworld.TIRAN) return move == 0 ? 8 : 6;
+		if (getType() == Battleworld.ANJING) return move == 0 ? 2.5 : 8;
+		if (getType() == Battleworld.BURUNG) return move == 0 ? 8 : 10;
+		if (getType() == Battleworld.KALAJENGKING) return move == 0 ? 3 : 6;
+		if (getType() == Battleworld.TABIB) return move == 0 ? 0 : 10;
 		if (getType() == Battleworld.GERGASI) return move == 0 ? 7 : 24;
 		if (getType() == Battleworld.KADAL) return move == 0 ? 12 : 4;
 		if (getType() == Battleworld.NGENGAT) return move == 0 ? 6 : 4;
@@ -74,7 +84,7 @@ public class BwMob extends PathfinderMob {
 	@Override
 	protected void registerGoals() {
 		goalSelector.addGoal(0, new FloatGoal(this));
-		if (getType() != Battleworld.NGENGAT) {
+		if (getType() != Battleworld.NGENGAT && getType() != Battleworld.BURUNG) {
 			goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0, true) {
 				@Override
 				protected void checkAndPerformAttack(LivingEntity target) {
@@ -88,7 +98,7 @@ public class BwMob extends PathfinderMob {
 		targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true) {
 			@Override
 			public boolean canUse() {
-				return getType() != Battleworld.PEMULUNG && super.canUse();
+				return getType() != Battleworld.PEMULUNG && getType() != Battleworld.TABIB && super.canUse();
 			}
 		});
 	}
@@ -124,7 +134,15 @@ public class BwMob extends PathfinderMob {
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
-		if (getType() == Battleworld.NGENGAT) fly();
+		if (getType() == Battleworld.NGENGAT || getType() == Battleworld.BURUNG) fly();
+		if (getType() == Battleworld.TABIB && entityData.get(MOVE) < 0 && cooldown == 0) {
+			for (Player p : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(8))) {
+				if (p.getHealth() < p.getMaxHealth()) {
+					timer = 0;
+					entityData.set(MOVE, 0);
+				}
+			}
+		}
 		int move = entityData.get(MOVE);
 		LivingEntity target = getTarget();
 		if (move >= 0) {
@@ -133,7 +151,7 @@ public class BwMob extends PathfinderMob {
 			act(level, move, timer, timing(move)[1], target);
 			if (timer >= timing(move)[0]) {
 				entityData.set(MOVE, -1);
-				cooldown = 30;
+				cooldown = 50;
 				shotTo = null;
 			}
 			return;
@@ -227,8 +245,8 @@ public class BwMob extends PathfinderMob {
 					for (LivingEntity e : near(level, position(), 7)) {
 						if (hit(level, e, 1.0)) {
 							e.push(0, 0.6, 0);
-							effect(e, MobEffects.SLOWNESS, 3, 4);
-							effect(e, MobEffects.WEAKNESS, 3, 1);
+							effect(e, MobEffects.SLOWNESS, 2, 1);
+							effect(e, MobEffects.WEAKNESS, 2, 0);
 						}
 					}
 				}
@@ -244,8 +262,8 @@ public class BwMob extends PathfinderMob {
 					fx(level, dirt, shotTo, 90, 1.2, 0.2);
 					for (LivingEntity e : near(level, shotTo, 3)) {
 						if (hit(level, e, 0.75)) {
-							effect(e, MobEffects.NAUSEA, 7, 0);
-							effect(e, MobEffects.SLOWNESS, 4, 1);
+							effect(e, MobEffects.NAUSEA, 3, 0);
+							effect(e, MobEffects.SLOWNESS, 2, 0);
 						}
 					}
 				}
@@ -262,7 +280,7 @@ public class BwMob extends PathfinderMob {
 					fx(level, ParticleTypes.ITEM_SLIME, shotTo, 30, 0.6, 0.1);
 					ring(level, acid, shotTo.add(0, -0.6, 0), 1.2, 14);
 					for (LivingEntity e : near(level, shotTo, 1.5)) {
-						if (hit(level, e, 1.0)) effect(e, MobEffects.POISON, 6, 1);
+						if (hit(level, e, 1.0)) effect(e, MobEffects.POISON, 3, 0);
 					}
 				}
 			} else if (move == 1) {
@@ -277,7 +295,7 @@ public class BwMob extends PathfinderMob {
 						if (hit(level, e, 0.8)) {
 							Vec3 away = e.position().subtract(position()).normalize();
 							e.push(away.x * 1.2, 0.4, away.z * 1.2);
-							effect(e, MobEffects.SLOWNESS, 3, 1);
+							effect(e, MobEffects.SLOWNESS, 2, 0);
 						}
 					}
 				}
@@ -288,8 +306,8 @@ public class BwMob extends PathfinderMob {
 				}
 				if (t % 10 == 0) {
 					for (LivingEntity e : near(level, position(), 4)) {
-						effect(e, MobEffects.POISON, 3, 0);
-						effect(e, MobEffects.SLOWNESS, 2, 1);
+						effect(e, MobEffects.POISON, 2, 0);
+						effect(e, MobEffects.SLOWNESS, 2, 0);
 					}
 				}
 			}
@@ -300,8 +318,8 @@ public class BwMob extends PathfinderMob {
 				fx(level, ParticleTypes.WITCH, position(), 8, 2, 0);
 				if (t % 10 == 0) {
 					for (LivingEntity e : near(level, position().add(0, -1.5, 0), 4)) {
-						effect(e, MobEffects.BLINDNESS, 4, 0);
-						effect(e, MobEffects.POISON, 4, 0);
+						effect(e, MobEffects.BLINDNESS, 2, 0);
+						effect(e, MobEffects.POISON, 2, 0);
 					}
 				}
 			} else if (move == 1) {
@@ -312,8 +330,8 @@ public class BwMob extends PathfinderMob {
 				}
 				if (t == hit && target != null && distanceTo(target) < 3.5 && hit(level, target, 1.5)) {
 					fx(level, ParticleTypes.CRIT, target.position().add(0, 1, 0), 25, 0.4, 0.3);
-					effect(target, MobEffects.POISON, 8, 1);
-					effect(target, MobEffects.HUNGER, 10, 1);
+					effect(target, MobEffects.POISON, 4, 0);
+					effect(target, MobEffects.HUNGER, 4, 0);
 				}
 			} else if (move == 2) {
 				double a = t * 0.7;
@@ -331,7 +349,7 @@ public class BwMob extends PathfinderMob {
 					for (LivingEntity e : near(level, position(), 3)) {
 						if (hit(level, e, 1.5)) {
 							e.push(0, 0.9, 0);
-							effect(e, MobEffects.LEVITATION, 1, 1);
+							effect(e, MobEffects.LEVITATION, 1, 0);
 						}
 					}
 				}
@@ -342,7 +360,7 @@ public class BwMob extends PathfinderMob {
 				}
 				if (t == hit) {
 					for (LivingEntity e : near(level, position(), 3.5)) {
-						if (hit(level, e, 1.0)) effect(e, MobEffects.SLOWNESS, 4, 3);
+						if (hit(level, e, 1.0)) effect(e, MobEffects.SLOWNESS, 2, 1);
 					}
 				}
 			} else {
@@ -354,12 +372,14 @@ public class BwMob extends PathfinderMob {
 				}
 				if (t == hit) effect(this, MobEffects.REGENERATION, 5, 1);
 			}
+		} else if (getType() != Battleworld.PEMULUNG) {
+			wasteland(level, move, t, hit, target);
 		} else {
 			if (move == 0) {
 				if (t >= 6 && t <= hit) fx(level, gem, rel(-0.4, 2.4 - (t - 6) * 0.22, 0.3 + (t - 6) * 0.15), 6, 0.1, 0);
 				if (t == hit && target != null && distanceTo(target) < 4 && hit(level, target, 1.0)) {
 					fx(level, ParticleTypes.CRIT, target.position().add(0, 1, 0), 20, 0.3, 0.3);
-					effect(target, MobEffects.WEAKNESS, 5, 0);
+					effect(target, MobEffects.WEAKNESS, 3, 0);
 				}
 			} else if (move == 1) {
 				if (t < hit) fx(level, gem, rel(0.4, 2.2, -0.2), 4, 0.15, 0);
@@ -369,7 +389,7 @@ public class BwMob extends PathfinderMob {
 					fx(level, ParticleTypes.LARGE_SMOKE, shotTo, 30, 0.8, 0.05);
 					for (LivingEntity e : near(level, shotTo, 3)) {
 						if (hit(level, e, 1.25)) {
-							effect(e, MobEffects.SLOWNESS, 4, 1);
+							effect(e, MobEffects.SLOWNESS, 2, 0);
 							effect(e, MobEffects.GLOWING, 6, 0);
 						}
 					}
@@ -383,6 +403,114 @@ public class BwMob extends PathfinderMob {
 				if (t == hit) {
 					for (Player p : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(6))) effect(p, MobEffects.REGENERATION, 6, 0);
 					fx(level, ParticleTypes.HEART, position().add(0, 2.4, 0), 6, 0.6, 0);
+				}
+			}
+		}
+	}
+
+	private void area(ServerLevel level, Vec3 at, double radius, double damage, Holder<MobEffect> effect, int seconds) {
+		for (LivingEntity e : near(level, at, radius)) {
+			if (damage > 0) hit(level, e, damage);
+			if (effect != null) effect(e, effect, seconds, 0);
+		}
+	}
+
+	private void wasteland(ServerLevel level, int move, int t, int hit, LivingEntity target) {
+		ParticleOptions rust = dust(0xff8a2a, 2.0f);
+		ParticleOptions sand = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SAND.defaultBlockState());
+		Vec3 feet = position().add(0, 0.2, 0);
+		if (getType() == Battleworld.TIRAN) {
+			if (move == 0) {
+				if (t >= 8 && t <= hit) fx(level, rust, rel(1, 2 + Math.sin(t * 0.5), (t - 8) * 0.5), 6, 0.15, 0);
+				if (t == hit) {
+					for (LivingEntity e : near(level, rel(0, 0, 4), 4)) {
+						if (hit(level, e, 1.0)) {
+							Vec3 pull = position().subtract(e.position()).normalize();
+							e.push(pull.x, 0.3, pull.z);
+						}
+					}
+					fx(level, sand, rel(0, 0.3, 4), 60, 1, 0.2);
+				}
+			} else if (move == 1) {
+				if (t >= hit && t % 5 == 0) ring(level, rust, position().add(0, 2, 0), 1 + (t - hit) * 0.4, 24);
+				if (t == hit) area(level, position(), 7, 0, MobEffects.WEAKNESS, 3);
+			} else if (t % 3 == 0) {
+				ring(level, ParticleTypes.CRIT, position().add(0, 0.5 + (t % 24) * 0.1, 0), 2, 10);
+			}
+		} else if (getType() == Battleworld.ANJING) {
+			if (move == 0 && t == hit) {
+				fx(level, dust(0xb0302a, 1.5f), rel(0, 0.8, 1.2), 25, 0.3, 0);
+				area(level, rel(0, 0, 1.2), 1.5, 1.0, MobEffects.WITHER, 2);
+			} else if (move == 1) {
+				if (t == 9 && target != null) {
+					Vec3 d = target.position().subtract(position()).normalize();
+					setDeltaMovement(d.x * 0.9, 0.55, d.z * 0.9);
+				}
+				if (t >= 9 && t <= hit) fx(level, sand, feet, 6, 0.3, 0.1);
+				if (t == hit) area(level, position(), 2, 1.2, null, 0);
+			} else if (move == 2 && t == hit) {
+				ring(level, rust, position().add(0, 1, 0), 3, 24);
+				for (BwMob other : level.getEntitiesOfClass(BwMob.class, getBoundingBox().inflate(20), m -> m.getType() == getType())) {
+					if (target != null) other.setTarget(target);
+				}
+			}
+		} else if (getType() == Battleworld.BURUNG) {
+			if (move == 0) {
+				if (t >= 12 && t <= hit && target != null) {
+					setDeltaMovement(target.position().add(0, 0.8, 0).subtract(position()).normalize().scale(0.6));
+					fx(level, ParticleTypes.CLOUD, position(), 3, 0.4, 0);
+				}
+				if (t == hit) {
+					fx(level, ParticleTypes.CRIT, position(), 30, 0.5, 0.4);
+					area(level, position(), 2.5, 1.0, null, 0);
+				}
+			} else if (move == 1) {
+				if (t >= 8 && t <= 28) fx(level, ParticleTypes.CRIT, position().add(0, -1.5, 0), 8, 1.2, 0.05);
+				if (t == hit) area(level, position().add(0, -2, 0), 3, 0.5, MobEffects.SLOWNESS, 2);
+			} else {
+				if (t < 30) setDeltaMovement(getDeltaMovement().add(0, 0.04, 0));
+				if (t % 4 == 0) fx(level, dust(0x8a8d94, 1.5f), position(), 8, 0.8, 0);
+			}
+		} else if (getType() == Battleworld.KALAJENGKING) {
+			ParticleOptions venom = dust(0x9dff2a, 1.6f);
+			if (move == 0) {
+				if (t < hit) fx(level, venom, rel(0, 1.6, 0.4), 3, 0.1, 0);
+				if (t == hit) {
+					fx(level, venom, rel(0, 0.6, 1.3), 30, 0.4, 0);
+					area(level, rel(0, 0, 1.3), 1.5, 1.0, MobEffects.POISON, 3);
+				}
+			} else if (move == 1) {
+				if (t == 14) shotTo = rel(0, 0.2, -1.2);
+				if (shotTo != null && t >= 14 && t < hit && t % 6 == 0) fx(level, dust(0xff3020, 2.0f), shotTo, 4, 0.1, 0);
+				if (shotTo != null && t == hit) {
+					fx(level, ParticleTypes.EXPLOSION, shotTo, 4, 0.8, 0);
+					fx(level, rust, shotTo, 60, 1.2, 0);
+					fx(level, ParticleTypes.LARGE_SMOKE, shotTo, 30, 0.8, 0.05);
+					area(level, shotTo, 3, 2.0, null, 0);
+				}
+			} else {
+				if (t % 3 == 0) fx(level, sand, feet, 20, 1, 0.1);
+				if (t == 44) area(level, position(), 2.5, 1.0, null, 0);
+			}
+		} else {
+			if (move == 0) {
+				if (t >= 10) fx(level, dust(0xf2eee0, 1.3f), rel(0, 1.8, (t - 10) * 0.2), 6, 0.2, 0);
+				if (t == hit) {
+					for (Player p : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(8))) {
+						effect(p, MobEffects.REGENERATION, 5, 0);
+						fx(level, ParticleTypes.HEART, p.position().add(0, 2, 0), 5, 0.4, 0);
+					}
+				}
+			} else if (move == 1) {
+				if (shot(level, t, hit - 8, target, rel(-0.4, 1.8, 0.3), ParticleTypes.SMOKE, 1.5, 0.15)) {
+					fx(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, shotTo, 30, 1.2, 0.02);
+					area(level, shotTo, 3, 0, MobEffects.BLINDNESS, 2);
+				}
+			} else {
+				if (t < 20) fx(level, ParticleTypes.LARGE_SMOKE, position().add(0, 1, 0), 10, 0.6, 0.02);
+				if (t == 14) {
+					Vec3 back = rel(0, 0, -5);
+					randomTeleport(back.x, back.y, back.z, false);
 				}
 			}
 		}

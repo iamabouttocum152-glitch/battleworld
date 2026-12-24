@@ -1,0 +1,139 @@
+{
+ "attributes": {
+  "minecraft:visual/sky_color": "#c9763a",
+  "minecraft:visual/fog_color": "#b08058",
+  "minecraft:visual/cloud_color": "#cc5a4a42",
+  "minecraft:visual/fog_start_distance": 8.0,
+  "minecraft:visual/fog_end_distance": 130.0,
+  "minecraft:visual/water_fog_color": "#3f6b12",
+  "minecraft:visual/ambient_particles": [
+   {
+    "particle": {
+     "type": "minecraft:white_ash"
+    },
+    "probability": 0.06
+   },
+   {
+    "particle": {
+     "type": "minecraft:smoke"
+    },
+    "probability": 0.004
+   }
+  ],
+  "minecraft:gameplay/natural_mob_spawns": {
+   "modifier": "overlay",
+   "argument": {
+    "spawn_costs": {},
+    "spawns_by_category": {
+     "monster": [
+      {
+       "type": "battleworld:anjing",
+       "count": 3,
+       "weight": 40
+      },
+      {
+       "type": "battleworld:burung",
+       "count": 1,
+       "weight": 25
+      },
+      {
+       "type": "battleworld:kalajengking",
+       "count": 2,
+       "weight": 25
+      },
+      {
+       "type": "battleworld:tiran",
+       "count": 1,
+       "weight": 3
+      }
+     ],
+     "creature": [
+      {
+       "type": "battleworld:tabib",
+       "count": 1,
+       "weight": 10
+      }
+     ]
+    }
+   }
+  }
+ },
+ "carvers": [
+  "minecraft:cave",
+  "minecraft:cave_extra_underground",
+  "minecraft:canyon"
+ ],
+ "downfall": 0.9,
+ "effects": {
+  "water_color": "#6a5a3a",
+  "grass_color": "#7a8a3a",
+  "foliage_color": "#6f8f2a",
+  "dry_foliage_color": "#7b5334"
+ },
+ "features": [
+  [],
+  [
+   "minecraft:lake_lava_underground",
+   "minecraft:lake_lava_surface"
+  ],
+  [
+   "minecraft:amethyst_geode"
+  ],
+  [
+   "minecraft:fossil_upper",
+   "minecraft:fossil_lower",
+   "minecraft:monster_room",
+   "minecraft:monster_room_deep"
+  ],
+  [],
+  [],
+  [
+   "minecraft:ore_dirt",
+   "minecraft:ore_gravel",
+   "minecraft:ore_granite_upper",
+   "minecraft:ore_granite_lower",
+   "minecraft:ore_diorite_upper",
+   "minecraft:ore_diorite_lower",
+   "minecraft:ore_andesite_upper",
+   "minecraft:ore_andesite_lower",
+   "minecraft:ore_tuff",
+   "minecraft:ore_coal_upper",
+   "minecraft:ore_coal_lower",
+   "minecraft:ore_iron_upper",
+   "minecraft:ore_iron_middle",
+   "minecraft:ore_iron_small",
+   "minecraft:ore_gold",
+   "minecraft:ore_gold_lower",
+   "minecraft:ore_redstone",
+   "minecraft:ore_redstone_lower",
+   "minecraft:ore_diamond",
+   "minecraft:ore_diamond_medium",
+   "minecraft:ore_diamond_large",
+   "minecraft:ore_diamond_buried",
+   "minecraft:ore_lapis",
+   "minecraft:ore_lapis_buried",
+   "minecraft:ore_copper",
+   "minecraft:underwater_magma",
+   "minecraft:disk_clay"
+  ],
+  [],
+  [
+   "minecraft:spring_water",
+   "minecraft:spring_lava"
+  ],
+  [
+   "battleworld:kawah",
+   "battleworld:pohon_hangus",
+   "battleworld:rongsokan",
+   "battleworld:karung",
+   "battleworld:puing",
+   "battleworld:reruntuhan_batu",
+   "battleworld:api_darurat"
+  ],
+  [
+   "minecraft:freeze_top_layer"
+  ]
+ ],
+ "has_precipitation": false,
+ "temperature": 1.2
+}

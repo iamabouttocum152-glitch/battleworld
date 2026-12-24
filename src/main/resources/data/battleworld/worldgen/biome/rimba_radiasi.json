@@ -128,15 +128,13 @@
    "minecraft:spring_lava"
   ],
   [
+   "battleworld:kolam_limbah",
+   "battleworld:pohon_racun",
    "battleworld:pohon_kristal",
-   "battleworld:pohon_lumut",
    "battleworld:jamur_raksasa",
-   "battleworld:batu_lumut",
-   "battleworld:bongkah_kristal",
-   "battleworld:tong_limbah",
-   "minecraft:patch_grass_normal",
-   "minecraft:patch_dead_bush",
-   "minecraft:brown_mushroom_swamp"
+   "battleworld:batu_besar",
+   "battleworld:kristal_tanah",
+   "battleworld:tong"
   ],
   [
    "minecraft:freeze_top_layer"

@@ -24,6 +24,11 @@ public class BattleworldClient implements ClientModInitializer {
 		add(Battleworld.NGENGAT, "ngengat", NgengatModel::create, NgengatModel::new, 0.7f);
 		add(Battleworld.CACING, "cacing", CacingModel::create, CacingModel::new, 0.5f);
 		add(Battleworld.PEMULUNG, "pemulung", PemulungModel::create, PemulungModel::new, 0.35f);
+		add(Battleworld.TIRAN, "tiran", TiranModel::create, TiranModel::new, 1.0f);
+		add(Battleworld.ANJING, "anjing", AnjingModel::create, AnjingModel::new, 0.45f);
+		add(Battleworld.BURUNG, "burung", BurungModel::create, BurungModel::new, 0.6f);
+		add(Battleworld.KALAJENGKING, "kalajengking", KalajengkingModel::create, KalajengkingModel::new, 0.7f);
+		add(Battleworld.TABIB, "tabib", TabibModel::create, TabibModel::new, 0.35f);
 	}
 
 	private static void add(EntityType<BwMob> type, String name, ModelLayerRegistry.TexturedLayerDefinitionProvider layer,

@@ -2,10 +2,41 @@
  "type": "minecraft:overworld",
  "generator": {
   "type": "minecraft:noise",
+  "settings": "battleworld:permukaan",
   "biome_source": {
-   "type": "minecraft:fixed",
-   "biome": "battleworld:rimba_radiasi"
-  },
-  "settings": "minecraft:overworld"
+   "type": "minecraft:multi_noise",
+   "biomes": [
+    {
+     "biome": "battleworld:rimba_radiasi",
+     "parameters": {
+      "temperature": [
+       -1,
+       0
+      ],
+      "humidity": 0,
+      "continentalness": 0,
+      "erosion": 0,
+      "weirdness": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "battleworld:gurun_perang",
+     "parameters": {
+      "temperature": [
+       0,
+       1
+      ],
+      "humidity": 0,
+      "continentalness": 0,
+      "erosion": 0,
+      "weirdness": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    }
+   ]
+  }
  }
 }
