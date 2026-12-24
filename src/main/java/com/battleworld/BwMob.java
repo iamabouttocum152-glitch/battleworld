@@ -510,7 +510,7 @@ public class BwMob extends PathfinderMob {
 				if (t < 20) fx(level, ParticleTypes.LARGE_SMOKE, position().add(0, 1, 0), 10, 0.6, 0.02);
 				if (t == 14) {
 					Vec3 back = rel(0, 0, -5);
-					randomTeleport(back.x, back.y, back.z, false);
+					if (level.noCollision(this, getBoundingBox().move(back.subtract(position())))) teleportTo(back.x, back.y, back.z);
 				}
 			}
 		}
