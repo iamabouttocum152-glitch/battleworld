@@ -31,10 +31,26 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class BwMob extends PathfinderMob {
 	private static final EntityDataAccessor<Integer> MOVE = SynchedEntityData.defineId(BwMob.class, EntityDataSerializers.INT);
 	public final AnimationState[] anims = { new AnimationState(), new AnimationState(), new AnimationState() };
+	private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(BwMob.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Integer> SHAKE = SynchedEntityData.defineId(BwMob.class, EntityDataSerializers.INT);
+	private String owner = "";
+	private boolean sitting;
+	private boolean subdued;
+	private int trust;
 	private int timer;
 	private int cooldown = 40;
 	private Vec3 shotFrom;
@@ -79,6 +95,8 @@ public class BwMob extends PathfinderMob {
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(MOVE, -1);
+		builder.define(VARIANT, -1);
+		builder.define(SHAKE, 0);
 	}
 
 	@Override
@@ -98,9 +116,12 @@ public class BwMob extends PathfinderMob {
 		targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true) {
 			@Override
 			public boolean canUse() {
-				return getType() != Battleworld.PEMULUNG && getType() != Battleworld.TABIB && super.canUse();
+				return !isGood() && super.canUse();
 			}
 		});
+		// monster liar memburu NPC, NPC dan peliharaan melawan monster liar
+		targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, BwMob.class, 10, true, false,
+				(e, lvl) -> e instanceof BwMob other && (isGood() ? !other.isGood() && !other.subdued : other.isNpc())));
 	}
 
 	@Override
@@ -134,6 +155,9 @@ public class BwMob extends PathfinderMob {
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
+		if (entityData.get(VARIANT) < 0) initVariant();
+		if (entityData.get(SHAKE) > 0) entityData.set(SHAKE, entityData.get(SHAKE) - 1);
+		if (!owner.isEmpty() && petStep(level)) return;
 		if (getType() == Battleworld.NGENGAT || getType() == Battleworld.BURUNG) fly();
 		if (getType() == Battleworld.TABIB && entityData.get(MOVE) < 0 && cooldown == 0) {
 			for (Player p : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(8))) {
@@ -149,6 +173,7 @@ public class BwMob extends PathfinderMob {
 			timer++;
 			getNavigation().stop();
 			act(level, move, timer, timing(move)[1], target);
+			flair(level, move, timer, timing(move)[1]);
 			if (timer >= timing(move)[0]) {
 				entityData.set(MOVE, -1);
 				cooldown = 50;
@@ -169,7 +194,7 @@ public class BwMob extends PathfinderMob {
 			int first = random.nextInt(2);
 			for (int i = 0; i < 2; i++) {
 				int c = (first + i) % 2;
-				if (distance <= range(c)) {
+				if (distance <= range(c) + target.getBbWidth() / 2) {
 					next = c;
 					break;
 				}
@@ -207,7 +232,7 @@ public class BwMob extends PathfinderMob {
 
 	private java.util.List<LivingEntity> near(ServerLevel level, Vec3 at, double radius) {
 		return level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().move(at.subtract(position())).inflate(radius, 2, radius),
-				e -> e != this && !(e instanceof BwMob) && e.position().distanceTo(at) <= radius + 1);
+				e -> e != this && isFoe(e) && e.position().distanceTo(at) <= radius + 1);
 	}
 
 	private boolean hit(ServerLevel level, LivingEntity e, double multiplier) {
@@ -224,7 +249,8 @@ public class BwMob extends PathfinderMob {
 		if (shotTo == null || t < start || t > start + 10) return false;
 		double k = (t - start) / 10.0;
 		Vec3 at = shotFrom.lerp(shotTo, k).add(0, Math.sin(k * Math.PI) * arc, 0);
-		fx(level, p, at, 14, size, 0.01);
+		orb(level, p, at, 0.35 + size);
+		fx(level, ParticleTypes.END_ROD, at, 2, 0.05, 0.01);
 		return t == start + 10;
 	}
 
@@ -450,7 +476,7 @@ public class BwMob extends PathfinderMob {
 				if (t == hit) area(level, position(), 2, 1.2, null, 0);
 			} else if (move == 2 && t == hit) {
 				ring(level, rust, position().add(0, 1, 0), 3, 24);
-				for (BwMob other : level.getEntitiesOfClass(BwMob.class, getBoundingBox().inflate(20), m -> m.getType() == getType())) {
+				for (BwMob other : level.getEntitiesOfClass(BwMob.class, getBoundingBox().inflate(20), m -> m.getType() == getType() && m.isGood() == isGood())) {
 					if (target != null) other.setTarget(target);
 				}
 			}
@@ -510,7 +536,7 @@ public class BwMob extends PathfinderMob {
 				if (t < 20) fx(level, ParticleTypes.LARGE_SMOKE, position().add(0, 1, 0), 10, 0.6, 0.02);
 				if (t == 14) {
 					Vec3 back = rel(0, 0, -5);
-					randomTeleport(back.x, back.y, back.z, false);
+					if (level.noCollision(this, getBoundingBox().move(back.subtract(position())))) teleportTo(back.x, back.y, back.z);
 				}
 			}
 		}
@@ -518,6 +544,18 @@ public class BwMob extends PathfinderMob {
 
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+		if (!owner.isEmpty() && source.getEntity() != null && source.getEntity().getStringUUID().equals(owner)) return false;
+		if (isBoss() && owner.isEmpty() && !subdued && source.getEntity() instanceof ServerPlayer player
+				&& getHealth() - amount <= getMaxHealth() * 0.1f) {
+			subdued = true;
+			setHealth(getMaxHealth() * 0.1f);
+			entityData.set(MOVE, -1);
+			setTarget(null);
+			setNoAi(true);
+			setGlowingTag(true);
+			player.sendSystemMessage(Component.literal("Monster takluk! Klik kanan tangan kosong = pelihara. Pukul lagi = bunuh."));
+			return false;
+		}
 		int move = entityData.get(MOVE);
 		// cacing tidak bisa dipukul saat di bawah tanah
 		if (getType() == Battleworld.CACING && move == 0 && timer >= 10 && timer < 24) return false;
@@ -543,5 +581,210 @@ public class BwMob extends PathfinderMob {
 		if (reason != EntitySpawnReason.NATURAL && reason != EntitySpawnReason.CHUNK_GENERATION) return true;
 		// hanya muncul di permukaan
 		return getBlockY() >= level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, getBlockX(), getBlockZ()) - 1;
+	}
+
+	public boolean isNpc() {
+		return getType() == Battleworld.PEMULUNG || getType() == Battleworld.TABIB;
+	}
+
+	public boolean isGood() {
+		return isNpc() || !owner.isEmpty();
+	}
+
+	private boolean isBoss() {
+		return getType() == Battleworld.GERGASI || getType() == Battleworld.TIRAN;
+	}
+
+	private boolean isFoe(LivingEntity e) {
+		if (e instanceof BwMob other) return isGood() ? !other.isGood() && !other.subdued : other.isGood();
+		return isGood() ? e instanceof Enemy : true;
+	}
+
+	public int variant() {
+		return Math.max(0, entityData.get(VARIANT));
+	}
+
+	public int shake() {
+		return entityData.get(SHAKE);
+	}
+
+	private String profession() {
+		String[] names = getType() == Battleworld.PEMULUNG
+				? new String[] {"Pemulung", "Penambang", "Penjaga", "Petani"}
+				: new String[] {"Tabib", "Apoteker", "Koki", "Peneliti"};
+		return names[variant()];
+	}
+
+	private void initVariant() {
+		entityData.set(VARIANT, random.nextInt(4));
+		if (isNpc()) {
+			setCustomName(Component.literal(profession()));
+			setPersistenceRequired();
+		}
+	}
+
+	// barang dagangan tiap profesi, dibayar 1 emerald
+	private ItemStack trade() {
+		int v = variant();
+		if (getType() == Battleworld.PEMULUNG) {
+			return new ItemStack(new Item[] {Items.IRON_INGOT, Items.GOLD_INGOT, Items.ARROW, Items.BREAD}[v], v >= 2 ? 6 : 2);
+		}
+		return new ItemStack(new Item[] {Items.GOLDEN_CARROT, Items.GLISTERING_MELON_SLICE, Items.COOKED_BEEF, Items.GLOWSTONE_DUST}[v], 3);
+	}
+
+	private Item food() {
+		if (getType() == Battleworld.ANJING) return Items.BONE;
+		if (getType() == Battleworld.KADAL) return Items.ROTTEN_FLESH;
+		if (getType() == Battleworld.NGENGAT) return Items.HONEY_BOTTLE;
+		if (getType() == Battleworld.BURUNG) return Items.BEEF;
+		if (getType() == Battleworld.KALAJENGKING) return Items.SPIDER_EYE;
+		if (getType() == Battleworld.CACING) return Items.PORKCHOP;
+		return null;
+	}
+
+	private void tame(ServerLevel level, ServerPlayer player) {
+		owner = player.getStringUUID();
+		subdued = false;
+		setNoAi(false);
+		setGlowingTag(false);
+		setTarget(null);
+		entityData.set(MOVE, -1);
+		setHealth(getMaxHealth());
+		setPersistenceRequired();
+		setCustomName(Component.literal("Peliharaan " + player.getName().getString()));
+		fx(level, ParticleTypes.HEART, position().add(0, getBbHeight(), 0), 20, 0.8, 0);
+		player.sendSystemMessage(Component.literal("Berhasil dijinakkan! Jongkok + klik kanan = duduk/ikut."));
+	}
+
+	@Override
+	protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+		ItemStack stack = player.getItemInHand(hand);
+		boolean feed = food() != null && stack.is(food());
+		boolean buy = isNpc() && stack.is(Items.EMERALD);
+		if (hand != InteractionHand.MAIN_HAND) return super.mobInteract(player, hand);
+		if (!(level() instanceof ServerLevel level) || !(player instanceof ServerPlayer sp)) {
+			return feed || buy ? InteractionResult.SUCCESS : super.mobInteract(player, hand);
+		}
+		if (buy) {
+			stack.consume(1, player);
+			spawnAtLocation(level, trade());
+			fx(level, ParticleTypes.HAPPY_VILLAGER, position().add(0, 2, 0), 10, 0.5, 0);
+			return InteractionResult.SUCCESS;
+		}
+		if (!owner.isEmpty()) {
+			if (!player.getStringUUID().equals(owner)) return InteractionResult.PASS;
+			if (feed) {
+				stack.consume(1, player);
+				heal(8);
+				fx(level, ParticleTypes.HEART, position().add(0, getBbHeight(), 0), 5, 0.5, 0);
+			} else if (player.isShiftKeyDown()) {
+				sitting = !sitting;
+				getNavigation().stop();
+				sp.sendSystemMessage(Component.literal(sitting ? "Peliharaan menunggu." : "Peliharaan mengikuti."));
+			}
+			return InteractionResult.SUCCESS;
+		}
+		if (subdued && stack.isEmpty()) {
+			tame(level, sp);
+			return InteractionResult.SUCCESS;
+		}
+		if (feed) {
+			stack.consume(1, player);
+			trust++;
+			setTarget(null);
+			cooldown = 100;
+			if (trust >= 3 && (trust >= 6 || random.nextInt(3) == 0)) tame(level, sp);
+			else fx(level, ParticleTypes.SMOKE, position().add(0, getBbHeight(), 0), 12, 0.4, 0.01);
+			return InteractionResult.SUCCESS;
+		}
+		return super.mobInteract(player, hand);
+	}
+
+	// perilaku peliharaan; true berarti lewati AI serangan
+	private boolean petStep(ServerLevel level) {
+		Player boss = level.getPlayerByUUID(java.util.UUID.fromString(owner));
+		LivingEntity target = getTarget();
+		if (target instanceof Player || (target instanceof BwMob m && m.isGood())) setTarget(null);
+		if (sitting) {
+			getNavigation().stop();
+			setTarget(null);
+			setDeltaMovement(getDeltaMovement().scale(0.5));
+			entityData.set(MOVE, -1);
+			return true;
+		}
+		if (boss == null) return false;
+		LivingEntity foe = boss.getLastHurtMob() != null ? boss.getLastHurtMob() : boss.getLastHurtByMob();
+		if (getTarget() == null && foe != null && foe.isAlive() && foe != this && !(foe instanceof BwMob m && m.isGood())) setTarget(foe);
+		double far = distanceTo(boss);
+		if (far > 24) teleportTo(boss.getX(), boss.getY(), boss.getZ());
+		else if (getTarget() == null && far > 5) {
+			getNavigation().moveTo(boss, 1.15);
+			if (getType() == Battleworld.NGENGAT || getType() == Battleworld.BURUNG) {
+				setDeltaMovement(boss.position().add(0, 2, 0).subtract(position()).normalize().scale(0.3));
+				return true;
+			}
+		}
+		return false;
+	}
+
+	@Override
+	protected void addAdditionalSaveData(ValueOutput out) {
+		super.addAdditionalSaveData(out);
+		out.putString("BwOwner", owner);
+		out.putBoolean("BwSit", sitting);
+		out.putBoolean("BwSubdued", subdued);
+		out.putInt("BwVariant", entityData.get(VARIANT));
+	}
+
+	@Override
+	protected void readAdditionalSaveData(ValueInput in) {
+		super.readAdditionalSaveData(in);
+		owner = in.getStringOr("BwOwner", "");
+		sitting = in.getBooleanOr("BwSit", false);
+		subdued = in.getBooleanOr("BwSubdued", false);
+		entityData.set(VARIANT, in.getIntOr("BwVariant", -1));
+	}
+
+	private static void orb(ServerLevel level, ParticleOptions p, Vec3 c, double r) {
+		for (int i = 0; i < 18; i++) {
+			double y = 1 - (i + 0.5) / 9.0, q = Math.sqrt(1 - y * y), a = i * 2.4;
+			fx(level, p, c.add(Math.cos(a) * q * r, y * r, Math.sin(a) * q * r), 1, 0.02, 0);
+		}
+		fx(level, p, c, 6, r * 0.3, 0);
+	}
+
+	private int color() {
+		if (getType() == Battleworld.GERGASI) return 0xff9d2e;
+		if (getType() == Battleworld.TIRAN) return 0xff5a1f;
+		if (getType() == Battleworld.NGENGAT) return 0xc58bff;
+		if (getType() == Battleworld.BURUNG) return 0xb9c2d0;
+		if (getType() == Battleworld.ANJING) return 0xd0352a;
+		if (getType() == Battleworld.CACING) return 0xb08050;
+		if (getType() == Battleworld.TABIB) return 0x7dffb0;
+		if (getType() == Battleworld.PEMULUNG) return 0x6fd8ff;
+		return 0x9dff2a;
+	}
+
+	// efek bersama: kumpul energi, ledakan benturan, gelombang tanah, kubah pertahanan
+	private void flair(ServerLevel level, int move, int t, int hit) {
+		ParticleOptions c = dust(color(), 1.6f);
+		double size = getBbWidth();
+		if (move == 2) {
+			if (t % 5 == 0) orb(level, c, position().add(0, getBbHeight() / 2, 0), size + 0.6);
+			return;
+		}
+		if (t < hit && t % 3 == 0) orb(level, c, rel(0, getBbHeight() * 0.7, size * 0.8), 0.15 + 0.5 * t / hit);
+		boolean ground = !isNoGravity() && !isNpc();
+		if (t == hit) {
+			fx(level, ParticleTypes.EXPLOSION, rel(0, 0.6, size), 1, 0, 0);
+			orb(level, c, rel(0, 0.8, size + 0.4), 1.0);
+			if (isBoss() || getType() == Battleworld.CACING) entityData.set(SHAKE, 10);
+		}
+		if (ground && t >= hit && t <= hit + 8 && t % 2 == 0) {
+			BlockParticleOption soil = new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(blockPosition().below()));
+			double r = 1 + (t - hit) * (isBoss() ? 0.8 : 0.4);
+			ring(level, soil, position().add(0, 0.15, 0), r, isBoss() ? 32 : 16);
+			ring(level, c, position().add(0, 0.3, 0), r * 0.8, 12);
+		}
 	}
 }
