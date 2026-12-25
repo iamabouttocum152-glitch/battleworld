@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "key": {
+  "T": "battleworld:taring_kobra",
+  "G": "battleworld:kelenjar_racun",
+  "S": "minecraft:stick"
+ },
+ "pattern": [
+  "T",
+  "G",
+  "S"
+ ],
+ "result": {
+  "count": 1,
+  "id": "battleworld:belati_kobra"
+ }
+}

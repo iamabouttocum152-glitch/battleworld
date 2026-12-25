@@ -1,1 +1,14 @@
-{"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "battleworld:tk_logam"}]}]}
+{
+ "type": "minecraft:block",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "battleworld:tk_logam"
+    }
+   ]
+  }
+ ]
+}

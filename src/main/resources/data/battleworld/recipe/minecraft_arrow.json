@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "key": {
+  "T": "battleworld:taring_karat",
+  "S": "minecraft:stick",
+  "B": "battleworld:bulu_baja"
+ },
+ "pattern": [
+  "T",
+  "S",
+  "B"
+ ],
+ "result": {
+  "count": 8,
+  "id": "minecraft:arrow"
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "key": {
+  "O": "minecraft:obsidian",
+  "E": "minecraft:ender_eye"
+ },
+ "pattern": [
+  "OOO",
+  "OEO",
+  "OOO"
+ ],
+ "result": {
+  "count": 1,
+  "id": "battleworld:gerbang_battleworld"
+ }
+}

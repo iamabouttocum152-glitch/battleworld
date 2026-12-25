@@ -7,9 +7,9 @@
     {
      "type": "minecraft:item",
      "name": "battleworld:sabit_rembulan",
-     "functions": [
+     "modifier": [
       {
-       "function": "minecraft:set_count",
+       "type": "minecraft:set_count",
        "count": {
         "type": "minecraft:uniform",
         "min": 1,
@@ -26,9 +26,9 @@
     {
      "type": "minecraft:item",
      "name": "battleworld:jimat_bulan",
-     "functions": [
+     "modifier": [
       {
-       "function": "minecraft:set_count",
+       "type": "minecraft:set_count",
        "count": {
         "type": "minecraft:uniform",
         "min": 0,
@@ -45,9 +45,9 @@
     {
      "type": "minecraft:item",
      "name": "minecraft:gold_ingot",
-     "functions": [
+     "modifier": [
       {
-       "function": "minecraft:set_count",
+       "type": "minecraft:set_count",
        "count": {
         "type": "minecraft:uniform",
         "min": 2,

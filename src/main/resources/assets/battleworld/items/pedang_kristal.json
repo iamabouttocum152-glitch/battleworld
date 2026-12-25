@@ -1,1 +1,6 @@
-{"model": {"type": "minecraft:model", "model": "battleworld:item/pedang_kristal"}}
+{
+ "model": {
+  "type": "minecraft:model",
+  "model": "battleworld:item/pedang_kristal"
+ }
+}

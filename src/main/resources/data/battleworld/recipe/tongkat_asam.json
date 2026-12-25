@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "key": {
+  "G": "battleworld:kelenjar_racun",
+  "A": "battleworld:sisik_asam",
+  "S": "minecraft:stick"
+ },
+ "pattern": [
+  " G ",
+  " A ",
+  " S "
+ ],
+ "result": {
+  "count": 1,
+  "id": "battleworld:tongkat_asam"
+ }
+}

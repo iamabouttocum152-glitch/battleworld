@@ -1,5 +1,6 @@
 package com.battleworld;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -727,7 +728,11 @@ public class BwMob extends PathfinderMob {
 		} else if (type == Battleworld.BURUNG && move == 1 && t >= 8 && t <= 28 && t % 4 == 0) {
 			prop(level, position().add(random.nextDouble() * 4 - 2, -1, random.nextDouble() * 4 - 2), Blocks.POINTED_DRIPSTONE, new Vec3(0, -0.4, 0), true, 20);
 		} else if (type == Battleworld.KALAJENGKING && move == 1 && t == 14) {
-			prop(level, rel(0, 0.2, -1.5), Blocks.TNT, Vec3.ZERO, false, Math.max(1, hit - 14));
+			// pasang ranjau sungguhan di belakang ekor
+			BlockPos spot = BlockPos.containing(rel(0, 0.2, -1.5));
+			if (level.getBlockState(spot).isAir() && !level.getBlockState(spot.below()).isAir()) {
+				level.setBlockAndUpdate(spot, BuiltInRegistries.BLOCK.getValue(Battleworld.id("ranjau")).defaultBlockState());
+			}
 		} else if (type == Battleworld.PEMULUNG && move == 1 && t == hit - 10) {
 			toss(level, Blocks.SHROOMLIGHT, target, head, 1);
 		} else if (type == Battleworld.TABIB && move == 1 && t == hit - 8) {

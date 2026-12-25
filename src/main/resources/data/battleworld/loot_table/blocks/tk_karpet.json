@@ -1,1 +1,14 @@
-{"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "battleworld:tk_karpet"}]}]}
+{
+ "type": "minecraft:block",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "battleworld:tk_karpet"
+    }
+   ]
+  }
+ ]
+}

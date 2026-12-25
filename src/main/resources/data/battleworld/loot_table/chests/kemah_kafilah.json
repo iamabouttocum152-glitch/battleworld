@@ -7,9 +7,9 @@
     {
      "type": "minecraft:item",
      "name": "battleworld:kendi_oasis",
-     "functions": [
+     "modifier": [
       {
-       "function": "minecraft:set_count",
+       "type": "minecraft:set_count",
        "count": {
         "type": "minecraft:uniform",
         "min": 1,
@@ -26,9 +26,9 @@
     {
      "type": "minecraft:item",
      "name": "battleworld:roti_kurma",
-     "functions": [
+     "modifier": [
       {
-       "function": "minecraft:set_count",
+       "type": "minecraft:set_count",
        "count": {
         "type": "minecraft:uniform",
         "min": 2,
@@ -45,9 +45,9 @@
     {
      "type": "minecraft:item",
      "name": "minecraft:string",
-     "functions": [
+     "modifier": [
       {
-       "function": "minecraft:set_count",
+       "type": "minecraft:set_count",
        "count": {
         "type": "minecraft:uniform",
         "min": 1,

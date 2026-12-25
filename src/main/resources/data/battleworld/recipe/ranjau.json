@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "key": {
+  "I": "minecraft:iron_ingot",
+  "B": "battleworld:besi_rongsok",
+  "G": "minecraft:gunpowder"
+ },
+ "pattern": [
+  " I ",
+  "BGB"
+ ],
+ "result": {
+  "count": 2,
+  "id": "battleworld:ranjau"
+ }
+}

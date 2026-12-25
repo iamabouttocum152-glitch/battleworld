@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "key": {
+  "P": "battleworld:serpihan_bulan",
+  "S": "minecraft:stick"
+ },
+ "pattern": [
+  "PPP",
+  "  S",
+  " S "
+ ],
+ "result": {
+  "count": 1,
+  "id": "battleworld:sabit_rembulan"
+ }
+}

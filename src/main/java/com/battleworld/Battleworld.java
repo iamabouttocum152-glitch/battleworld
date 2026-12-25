@@ -65,6 +65,7 @@ public class Battleworld implements ModInitializer {
 		BwWarga.register();
 		BwItems.initialize();
 		BwCity.initialize();
+		BwFitur.initialize();
 		// air limbah di Rimba Radiasi beracun
 		ResourceKey<Biome> biome = ResourceKey.create(Registries.BIOME, id("rimba_radiasi"));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {

@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "key": {
+  "C": "battleworld:inti_kristal",
+  "S": "minecraft:stick"
+ },
+ "pattern": [
+  "CCC",
+  "CSC",
+  " S "
+ ],
+ "result": {
+  "count": 1,
+  "id": "battleworld:palu_kristal"
+ }
+}

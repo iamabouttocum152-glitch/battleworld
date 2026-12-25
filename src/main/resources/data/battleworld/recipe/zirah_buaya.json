@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "key": {
+  "K": "battleworld:kulit_buaya"
+ },
+ "pattern": [
+  "K K",
+  "KKK",
+  "KKK"
+ ],
+ "result": {
+  "count": 1,
+  "id": "battleworld:zirah_buaya"
+ }
+}

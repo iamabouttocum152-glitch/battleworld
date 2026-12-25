@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "key": {
+  "K": "battleworld:sisik_asam"
+ },
+ "pattern": [
+  "K K",
+  "K K"
+ ],
+ "result": {
+  "count": 1,
+  "id": "battleworld:sepatu_sisik"
+ }
+}
