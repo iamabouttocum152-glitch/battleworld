@@ -1,0 +1,14 @@
+{
+ "structures": [
+  {
+   "structure": "battleworld:kemah_kafilah",
+   "weight": 1
+  }
+ ],
+ "placement": {
+  "type": "minecraft:random_spread",
+  "spacing": 16,
+  "separation": 7,
+  "salt": 7006
+ }
+}

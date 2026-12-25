@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:block/cube_all",
+ "textures": {
+  "all": "battleworld:block/pasir_bulan_gelap"
+ }
+}

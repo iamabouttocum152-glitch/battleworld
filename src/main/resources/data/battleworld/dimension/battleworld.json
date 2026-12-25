@@ -11,7 +11,7 @@
      "parameters": {
       "temperature": [
        -1,
-       0
+       -0.3
       ],
       "humidity": 0,
       "continentalness": 0,
@@ -25,7 +25,22 @@
      "biome": "battleworld:gurun_perang",
      "parameters": {
       "temperature": [
-       0,
+       -0.3,
+       0.3
+      ],
+      "humidity": 0,
+      "continentalness": 0,
+      "erosion": 0,
+      "weirdness": 0,
+      "depth": 0,
+      "offset": 0
+     }
+    },
+    {
+     "biome": "battleworld:lembah_sungai_pasir",
+     "parameters": {
+      "temperature": [
+       0.3,
        1
       ],
       "humidity": 0,

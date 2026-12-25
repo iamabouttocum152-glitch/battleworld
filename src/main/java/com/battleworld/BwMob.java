@@ -28,9 +28,13 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -52,6 +56,7 @@ public class BwMob extends PathfinderMob {
 	private boolean subdued;
 	private int trust;
 	private int timer;
+	private final java.util.List<FallingBlockEntity> rocks = new java.util.ArrayList<>();
 	private int cooldown = 40;
 	private Vec3 shotFrom;
 	private Vec3 shotTo;
@@ -64,6 +69,7 @@ public class BwMob extends PathfinderMob {
 	// {lama animasi, tick kena} per gerakan
 	private int[] timing(int move) {
 		int[][] t;
+		if (getType() == Battleworld.KSATRIA) return new int[][] {{20, 10}, {30, 16}, {30, 10}}[move];
 		if (getType() == Battleworld.TIRAN) return new int[][] {{40, 19}, {40, 12}, {52, 6}}[move];
 		if (getType() == Battleworld.ANJING) return new int[][] {{24, 12}, {40, 21}, {40, 12}}[move];
 		if (getType() == Battleworld.BURUNG) return new int[][] {{48, 22}, {40, 16}, {52, 8}}[move];
@@ -79,6 +85,7 @@ public class BwMob extends PathfinderMob {
 
 	// jarak pakai serangan 1 dan 2
 	private double range(int move) {
+		if (getType() == Battleworld.KSATRIA) return 3;
 		if (getType() == Battleworld.TIRAN) return move == 0 ? 8 : 6;
 		if (getType() == Battleworld.ANJING) return move == 0 ? 2.5 : 8;
 		if (getType() == Battleworld.BURUNG) return move == 0 ? 8 : 10;
@@ -121,7 +128,7 @@ public class BwMob extends PathfinderMob {
 		});
 		// monster liar memburu NPC, NPC dan peliharaan melawan monster liar
 		targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, BwMob.class, 10, true, false,
-				(e, lvl) -> e instanceof BwMob other && (isGood() ? !other.isGood() && !other.subdued : other.isNpc())));
+				(e, lvl) -> e instanceof BwMob other && (isGood() ? !other.isGood() && !other.subdued : other.isNpc()) && !isCivilian()));
 	}
 
 	@Override
@@ -156,6 +163,9 @@ public class BwMob extends PathfinderMob {
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
 		if (entityData.get(VARIANT) < 0) initVariant();
+		ageProps();
+		if (entityData.get(MOVE) != 1) clearRocks();
+		if (isCivilian()) flee(level);
 		if (entityData.get(SHAKE) > 0) entityData.set(SHAKE, entityData.get(SHAKE) - 1);
 		if (!owner.isEmpty() && petStep(level)) return;
 		if (getType() == Battleworld.NGENGAT || getType() == Battleworld.BURUNG) fly();
@@ -260,7 +270,12 @@ public class BwMob extends PathfinderMob {
 		ParticleOptions gem = dust(0xff9d2e, 2.0f);
 		ParticleOptions acid = dust(0x9dff2a, 1.8f);
 		Vec3 feet = position().add(0, 0.2, 0);
-		if (getType() == Battleworld.GERGASI) {
+		if (getType() == Battleworld.KSATRIA) {
+			if (t == hit && target != null && distanceTo(target) < 4) {
+				fx(level, ParticleTypes.SWEEP_ATTACK, rel(0, 1.2, 1.4), 3, 0.5, 0);
+				hit(level, target, move == 1 ? 1.5 : 1.0);
+			}
+		} else if (getType() == Battleworld.GERGASI) {
 			if (move == 0) {
 				if (t < hit) {
 					fx(level, gem, rel(1.2, 3.6, 0.4), 4, 0.5, 0);
@@ -584,7 +599,7 @@ public class BwMob extends PathfinderMob {
 	}
 
 	public boolean isNpc() {
-		return getType() == Battleworld.PEMULUNG || getType() == Battleworld.TABIB;
+		return getType() == Battleworld.PEMULUNG || getType() == Battleworld.TABIB || getType() == Battleworld.KSATRIA;
 	}
 
 	public boolean isGood() {
@@ -612,14 +627,167 @@ public class BwMob extends PathfinderMob {
 		String[] names = getType() == Battleworld.PEMULUNG
 				? new String[] {"Pemulung", "Penambang", "Penjaga", "Petani"}
 				: new String[] {"Tabib", "Apoteker", "Koki", "Peneliti"};
+		if (level().getBiome(blockPosition()).is(key("ibu_kota_takhta"))) {
+			names = getType() == Battleworld.PEMULUNG
+					? new String[] {"Pedagang", "Pandai Besi", "Penjaga Gerbang", "Petani"}
+					: new String[] {"Dokter", "Apoteker", "Juru Masak", "Cendekiawan"};
+		}
 		return names[variant()];
 	}
 
 	private void initVariant() {
-		entityData.set(VARIANT, random.nextInt(4));
-		if (isNpc()) {
-			setCustomName(Component.literal(profession()));
-			setPersistenceRequired();
+		setVariant(random.nextInt(4));
+	}
+
+	// profesi menentukan nama, kekuatan, dan penampilan
+	public void setVariant(int v) {
+		entityData.set(VARIANT, v);
+		if (!isNpc()) return;
+		setPersistenceRequired();
+		if (getType() == Battleworld.KSATRIA) {
+			setCustomName(Component.literal("Ksatria Takhta"));
+			return;
+		}
+		if (getType() == Battleworld.PEMULUNG) {
+			getAttribute(Attributes.MAX_HEALTH).setBaseValue(new double[] {20, 30, 50, 24}[v]);
+			getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(new double[] {2, 4, 9, 2}[v]);
+			getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(new double[] {0.3, 0.26, 0.3, 0.34}[v]);
+			setHealth(getMaxHealth());
+		}
+		String home = "Penduduk Gurun Perang";
+		if (level().getBiome(blockPosition()).is(key("ibu_kota_takhta"))) home = "Penduduk Takhta";
+		else if (level().getBiome(blockPosition()).is(key("rimba_radiasi"))) home = "Penduduk Rimba";
+		setCustomName(Component.literal(home + " (" + profession() + ")"));
+	}
+
+	private static net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> key(String name) {
+		return net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, Battleworld.id(name));
+	}
+
+	// hanya Penjaga dan Ksatria yang bertarung
+	private boolean isCivilian() {
+		return getType() == Battleworld.TABIB || getType() == Battleworld.PEMULUNG && variant() != 2;
+	}
+
+	private void flee(ServerLevel level) {
+		setTarget(null);
+		if (tickCount % 10 != 0) return;
+		for (BwMob m : level.getEntitiesOfClass(BwMob.class, getBoundingBox().inflate(10), m -> !m.isGood())) {
+			Vec3 away = position().add(position().subtract(m.position()).normalize().scale(8));
+			getNavigation().moveTo(away.x, away.y, away.z, 1.4);
+			return;
+		}
+	}
+
+	private final java.util.Map<FallingBlockEntity, Integer> temps = new java.util.HashMap<>();
+
+	// blok sementara: tidak pernah menempel atau menjatuhkan barang
+	private void prop(ServerLevel level, Vec3 at, Block block, Vec3 velocity, boolean gravity, int life) {
+		BlockPos p = BlockPos.containing(at);
+		if (!level.getBlockState(p).isAir()) return;
+		FallingBlockEntity e = FallingBlockEntity.fall(level, p, block.defaultBlockState());
+		e.disableDrop();
+		e.setNoGravity(!gravity);
+		e.setDeltaMovement(velocity);
+		e.hurtMarked = true;
+		temps.put(e, life);
+	}
+
+	private void ageProps() {
+		temps.entrySet().removeIf(entry -> {
+			entry.setValue(entry.getValue() - 1);
+			if (entry.getValue() > 0) return false;
+			entry.getKey().discard();
+			return true;
+		});
+	}
+
+	private void toss(ServerLevel level, Block block, LivingEntity target, Vec3 from, int count) {
+		if (target == null) return;
+		Vec3 d = target.position().subtract(from);
+		for (int i = 0; i < count; i++) {
+			prop(level, from.add(i % 2, i / 2, 0), block, new Vec3(d.x / 11.0, d.y / 11.0 + 0.3, d.z / 11.0), true, 14);
+		}
+	}
+
+	private void props(ServerLevel level, int move, int t, int hit) {
+		LivingEntity target = getTarget();
+		EntityType<?> type = getType();
+		Vec3 head = position().add(0, getBbHeight() + 1, 0);
+		if (type == Battleworld.CACING && move == 2 && t == hit) {
+			// dinding tanah setinggi 3 blok di depan
+			for (int i = -3; i <= 3; i++)
+				for (int h = 0; h < 3; h++) prop(level, rel(i, h + 0.2, 3 - Math.abs(i) / 3.0), Blocks.COARSE_DIRT, Vec3.ZERO, false, 40 - h * 2);
+		} else if (type == Battleworld.GERGASI && move == 2 && t == hit) {
+			for (int i = 0; i < 8; i++)
+				for (int h = 0; h < 2; h++) prop(level, position().add(Math.cos(i * 0.785) * 2.5, h, Math.sin(i * 0.785) * 2.5), Blocks.ORANGE_STAINED_GLASS, Vec3.ZERO, false, 45);
+		} else if (type == Battleworld.TIRAN) {
+			if (move == 0 && t >= 8 && t <= hit) prop(level, rel(1, 1.5, (t - 8) * 0.6), Blocks.IRON_BARS, Vec3.ZERO, false, 4);
+			if (move == 2 && t == hit) for (int i = -2; i <= 2; i++) prop(level, rel(i, 1, 2), Blocks.IRON_BLOCK, Vec3.ZERO, false, 45);
+		} else if (type == Battleworld.BURUNG && move == 1 && t >= 8 && t <= 28 && t % 4 == 0) {
+			prop(level, position().add(random.nextDouble() * 4 - 2, -1, random.nextDouble() * 4 - 2), Blocks.POINTED_DRIPSTONE, new Vec3(0, -0.4, 0), true, 20);
+		} else if (type == Battleworld.KALAJENGKING && move == 1 && t == 14) {
+			prop(level, rel(0, 0.2, -1.5), Blocks.TNT, Vec3.ZERO, false, Math.max(1, hit - 14));
+		} else if (type == Battleworld.PEMULUNG && move == 1 && t == hit - 10) {
+			toss(level, Blocks.SHROOMLIGHT, target, head, 1);
+		} else if (type == Battleworld.TABIB && move == 1 && t == hit - 8) {
+			toss(level, Blocks.GRAY_WOOL, target, head, 1);
+		} else if (type == Battleworld.KADAL && move == 0 && t == hit) {
+			toss(level, Blocks.SLIME_BLOCK, target, rel(0, 1, 1.5), 1);
+		}
+	}
+
+	private void clearRocks() {
+		rocks.forEach(e -> e.discard());
+		rocks.clear();
+	}
+
+	@Override
+	public void remove(net.minecraft.world.entity.Entity.RemovalReason reason) {
+		clearRocks();
+		temps.keySet().forEach(e -> e.discard());
+		temps.clear();
+		super.remove(reason);
+	}
+
+	// blok permukaan terlempar ke atas lalu jatuh kembali ke tempatnya
+	private void erupt(ServerLevel level, double radius, int count, double power) {
+		for (int i = 0; i < count; i++) {
+			double a = i * Math.PI * 2 / count + radius;
+			BlockPos p = BlockPos.containing(getX() + Math.cos(a) * radius, getY() - 0.5, getZ() + Math.sin(a) * radius);
+			BlockState s = level.getBlockState(p);
+			if (s.isAir() || s.hasBlockEntity() || !s.getFluidState().isEmpty() || !level.getBlockState(p.above()).isAir()
+					|| s.getDestroySpeed(level, p) < 0) continue;
+			FallingBlockEntity block = FallingBlockEntity.fall(level, p, s);
+			block.setDeltaMovement(0, power, 0);
+			block.hurtMarked = true;
+		}
+	}
+
+	// bongkah batu yang terlihat: diangkat di atas kepala lalu dilempar
+	private void boulder(ServerLevel level, int t, int hit, LivingEntity target) {
+		if (t == 12) {
+			BlockPos top = BlockPos.containing(getX(), getY() + getBbHeight() + 1.5, getZ());
+			for (BlockPos p : new BlockPos[] {top, top.above(), top.east(), top.west(), top.north(), top.south()}) {
+				if (!level.getBlockState(p).isAir()) continue;
+				FallingBlockEntity rock = FallingBlockEntity.fall(level, p, Blocks.MOSSY_COBBLESTONE.defaultBlockState());
+				rock.disableDrop();
+				rock.setNoGravity(true);
+				rocks.add(rock);
+			}
+		}
+		if (t == hit && target != null) {
+			Vec3 from = position().add(0, getBbHeight() + 1.5, 0);
+			Vec3 d = target.position().subtract(from);
+			for (FallingBlockEntity rock : rocks) {
+				rock.setNoGravity(false);
+				rock.setDeltaMovement(d.x / 9.0, d.y / 10.0 + 0.2, d.z / 9.0);
+				rock.hurtMarked = true;
+			}
+		}
+		if (t == hit + 10) {
+			rocks.forEach(e -> e.discard());
+			rocks.clear();
 		}
 	}
 
@@ -668,6 +836,10 @@ public class BwMob extends PathfinderMob {
 		if (buy) {
 			stack.consume(1, player);
 			spawnAtLocation(level, trade());
+			if (getType() == Battleworld.TABIB && variant() == 0) {
+				player.heal(player.getMaxHealth());
+				player.removeEffect(MobEffects.POISON);
+			}
 			fx(level, ParticleTypes.HAPPY_VILLAGER, position().add(0, 2, 0), 10, 0.5, 0);
 			return InteractionResult.SUCCESS;
 		}
@@ -767,6 +939,11 @@ public class BwMob extends PathfinderMob {
 
 	// efek bersama: kumpul energi, ledakan benturan, gelombang tanah, kubah pertahanan
 	private void flair(ServerLevel level, int move, int t, int hit) {
+		props(level, move, t, hit);
+		if (getType() == Battleworld.GERGASI && move == 1) boulder(level, t, hit, getTarget());
+		boolean smash = getType() == Battleworld.GERGASI && move == 0;
+		if (smash && t >= hit && t <= hit + 9 && (t - hit) % 3 == 0) erupt(level, 2 + (t - hit) * 0.7, 14, 0.45);
+		if (t == hit && move < 2 && (getType() == Battleworld.TIRAN || getType() == Battleworld.CACING)) erupt(level, 2.5, 12, 0.5);
 		ParticleOptions c = dust(color(), 1.6f);
 		double size = getBbWidth();
 		if (move == 2) {

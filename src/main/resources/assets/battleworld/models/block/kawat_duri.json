@@ -1,1 +1,1 @@
-{"parent": "minecraft:block/cube_all", "textures": {"all": "battleworld:block/kawat_duri"}}
+{"parent": "minecraft:block/cross", "textures": {"cross": "battleworld:block/kawat_duri"}}

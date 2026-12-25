@@ -1,0 +1,14 @@
+{
+ "structures": [
+  {
+   "structure": "battleworld:kuil_rembulan",
+   "weight": 1
+  }
+ ],
+ "placement": {
+  "type": "minecraft:random_spread",
+  "spacing": 24,
+  "separation": 7,
+  "salt": 7005
+ }
+}

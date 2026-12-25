@@ -153,12 +153,20 @@ public class PemulungModel extends EntityModel<BwState> {
 				.texOffs(114, 17).addBox(-1.0f, 9.0f, -15.0f, 2f, 2f, 18f)
 				.texOffs(154, 17).addBox(-3.0f, 7.5f, -17.5f, 6f, 5f, 3f),
 				PartPose.offset(6f, -11f, 0f));
+		kepala.addOrReplaceChild("a1", CubeListBuilder.create().texOffs(0, 40).addBox(-4.5f, -13f, -4.5f, 9f, 3f, 9f).texOffs(0, 52).addBox(-1.5f, -12.5f, -6.6f, 3f, 3f, 2f), PartPose.ZERO);
+		kepala.addOrReplaceChild("a2", CubeListBuilder.create().texOffs(64, 40).addBox(-4.6f, -13.2f, -4.6f, 9f, 3f, 9f).texOffs(64, 52).addBox(-0.5f, -17f, -4f, 1f, 4f, 8f), PartPose.ZERO);
+		badan.addOrReplaceChild("b2", CubeListBuilder.create().texOffs(100, 52).addBox(-7f, -13.5f, -3.5f, 14f, 3f, 7f), PartPose.ZERO);
+		kepala.addOrReplaceChild("a3", CubeListBuilder.create().texOffs(128, 40).addBox(-8f, -9.8f, -8f, 16f, 1f, 16f).texOffs(192, 40).addBox(-3f, -14f, -3f, 6f, 4f, 6f), PartPose.ZERO);
 		return LayerDefinition.create(mesh, 256, 64);
 	}
 
 	@Override
 	public void setupAnim(BwState state) {
 		super.setupAnim(state);
+		root().getChild("badan").getChild("kepala").getChild("a1").visible = state.variant == 1;
+		root().getChild("badan").getChild("kepala").getChild("a2").visible = state.variant == 2;
+		root().getChild("badan").getChild("b2").visible = state.variant == 2;
+		root().getChild("badan").getChild("kepala").getChild("a3").visible = state.variant == 3;
 		root().getChild("badan").xRot += net.minecraft.util.Mth.sin(state.ageInTicks * 0.07f) * 0.02f;
 		float swing = net.minecraft.util.Mth.cos(state.walkAnimationPos * 0.6f) * state.walkAnimationSpeed;
 		root().getChild("kaki_kiri").xRot += swing;

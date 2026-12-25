@@ -28,6 +28,24 @@ public class Battleworld implements ModInitializer {
 	public static final EntityType<BwMob> KALAJENGKING = register("kalajengking", MobCategory.MONSTER, 1.4f, 1.0f, 30, 0.28, 4);
 	public static final EntityType<BwMob> TABIB = register("tabib", MobCategory.CREATURE, 0.7f, 2.1f, 20, 0.3, 3);
 
+	public static final EntityType<BwMob> KSATRIA = register("ksatria", MobCategory.CREATURE, 0.8f, 2.2f, 60, 0.3, 9);
+
+	public static final EntityType<BwPasir> PENJAGA_BULAN = pasir("penjaga_bulan", MobCategory.CREATURE, 0.9f, 3.0f, 140, 0.26, 8);
+	public static final EntityType<BwPasir> MUMI = pasir("mumi", MobCategory.MONSTER, 0.7f, 2.0f, 26, 0.22, 4);
+	public static final EntityType<BwPasir> BUAYA = pasir("buaya", MobCategory.MONSTER, 1.5f, 0.9f, 36, 0.25, 7);
+	public static final EntityType<BwPasir> KOBRA = pasir("kobra", MobCategory.MONSTER, 1.0f, 1.3f, 16, 0.26, 4);
+	public static final EntityType<BwPasir> SINGA = pasir("singa_sfinks", MobCategory.CREATURE, 1.5f, 2.0f, 70, 0.3, 6);
+
+	private static EntityType<BwPasir> pasir(String name, MobCategory category, float width, float height, double hp, double speed, double damage) {
+		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, id(name));
+		EntityType<BwPasir> type = Registry.register(BuiltInRegistries.ENTITY_TYPE, key,
+				EntityType.Builder.<BwPasir>of(BwPasir::new, category).sized(width, height).build(key));
+		FabricDefaultAttributeRegistry.register(type, BwPasir.createMobAttributes()
+				.add(Attributes.MAX_HEALTH, hp).add(Attributes.MOVEMENT_SPEED, speed)
+				.add(Attributes.ATTACK_DAMAGE, damage).add(Attributes.FOLLOW_RANGE, 32));
+		return type;
+	}
+
 	public static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath("battleworld", path);
 	}
@@ -44,7 +62,9 @@ public class Battleworld implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		BwWarga.register();
 		BwItems.initialize();
+		BwCity.initialize();
 		// air limbah di Rimba Radiasi beracun
 		ResourceKey<Biome> biome = ResourceKey.create(Registries.BIOME, id("rimba_radiasi"));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {

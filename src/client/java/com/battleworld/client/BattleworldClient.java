@@ -22,6 +22,8 @@ import net.minecraft.world.entity.EntityType;
 public class BattleworldClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		WargaClient.register();
+		PasirClient.register();
 		// guncangan layar saat serangan berat di dekat pemain
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> shakeCamera(mc));
 		add(Battleworld.GERGASI, "gergasi", GergasiModel::create, GergasiModel::new, 1.1f);
@@ -33,6 +35,7 @@ public class BattleworldClient implements ClientModInitializer {
 		add(Battleworld.ANJING, "anjing", AnjingModel::create, AnjingModel::new, 0.45f);
 		add(Battleworld.BURUNG, "burung", BurungModel::create, BurungModel::new, 0.6f);
 		add(Battleworld.KALAJENGKING, "kalajengking", KalajengkingModel::create, KalajengkingModel::new, 0.7f);
+		add(Battleworld.KSATRIA, "ksatria", KsatriaModel::create, KsatriaModel::new, 0.45f);
 		add(Battleworld.TABIB, "tabib", TabibModel::create, TabibModel::new, 0.35f);
 	}
 

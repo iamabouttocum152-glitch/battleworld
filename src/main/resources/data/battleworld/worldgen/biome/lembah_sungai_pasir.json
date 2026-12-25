@@ -1,0 +1,119 @@
+{
+ "attributes": {
+  "minecraft:visual/sky_color": "#111a3e",
+  "minecraft:visual/fog_color": "#26305c",
+  "minecraft:visual/cloud_color": "#cc30386a",
+  "minecraft:visual/fog_start_distance": 8.0,
+  "minecraft:visual/fog_end_distance": 170.0,
+  "minecraft:visual/water_fog_color": "#1a6070",
+  "minecraft:gameplay/natural_mob_spawns": {
+   "modifier": "overlay",
+   "argument": {
+    "spawn_costs": {},
+    "spawns_by_category": {
+     "monster": [
+      {
+       "type": "battleworld:mumi",
+       "count": 2,
+       "weight": 35
+      },
+      {
+       "type": "battleworld:buaya",
+       "count": 1,
+       "weight": 20
+      },
+      {
+       "type": "battleworld:kobra",
+       "count": 2,
+       "weight": 30
+      }
+     ],
+     "creature": [
+      {
+       "type": "battleworld:penjaga_bulan",
+       "count": 1,
+       "weight": 3
+      },
+      {
+       "type": "battleworld:singa_sfinks",
+       "count": 1,
+       "weight": 6
+      }
+     ]
+    }
+   }
+  }
+ },
+ "carvers": [
+  "minecraft:cave",
+  "minecraft:cave_extra_underground",
+  "minecraft:canyon"
+ ],
+ "downfall": 0.9,
+ "effects": {
+  "water_color": "#2a8fb0",
+  "grass_color": "#8fbf5a",
+  "foliage_color": "#3f8a4a",
+  "dry_foliage_color": "#a8854f"
+ },
+ "features": [
+  [],
+  [
+   "minecraft:lake_lava_underground",
+   "minecraft:lake_lava_surface"
+  ],
+  [
+   "minecraft:amethyst_geode"
+  ],
+  [
+   "minecraft:fossil_upper",
+   "minecraft:fossil_lower",
+   "minecraft:monster_room",
+   "minecraft:monster_room_deep"
+  ],
+  [],
+  [],
+  [
+   "minecraft:ore_dirt",
+   "minecraft:ore_gravel",
+   "minecraft:ore_granite_upper",
+   "minecraft:ore_granite_lower",
+   "minecraft:ore_diorite_upper",
+   "minecraft:ore_diorite_lower",
+   "minecraft:ore_andesite_upper",
+   "minecraft:ore_andesite_lower",
+   "minecraft:ore_tuff",
+   "minecraft:ore_coal_upper",
+   "minecraft:ore_coal_lower",
+   "minecraft:ore_iron_upper",
+   "minecraft:ore_iron_middle",
+   "minecraft:ore_iron_small",
+   "minecraft:ore_gold",
+   "minecraft:ore_gold_lower",
+   "minecraft:ore_redstone",
+   "minecraft:ore_redstone_lower",
+   "minecraft:ore_diamond",
+   "minecraft:ore_diamond_medium",
+   "minecraft:ore_diamond_large",
+   "minecraft:ore_diamond_buried",
+   "minecraft:ore_lapis",
+   "minecraft:ore_lapis_buried",
+   "minecraft:ore_copper",
+   "minecraft:underwater_magma",
+   "minecraft:disk_clay"
+  ],
+  [],
+  [
+   "minecraft:spring_water",
+   "minecraft:spring_lava"
+  ],
+  [
+   "battleworld:pohon_palem"
+  ],
+  [
+   "minecraft:freeze_top_layer"
+  ]
+ ],
+ "has_precipitation": false,
+ "temperature": 1.2
+}

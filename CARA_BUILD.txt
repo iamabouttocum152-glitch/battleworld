@@ -1,5 +1,4 @@
 Hapus isi repo lama, upload folder ini, tunggu Actions. Buat DUNIA BARU (cheat aktif).
-/execute in battleworld:battleworld run spreadplayers 0 0 0 200 false @s
+Ketik /battleworld -> mendarat di Ibu Kota Takhta (dibangun otomatis saat pertama kali).
 /locate biome battleworld:gurun_perang
-/locate structure battleworld:kamp_rimba  (juga kota_runtuh, kamp_bunker, benteng_runtuh)
-Spawn egg dan blok ada di tab kreatif "Battleworld".
+/locate structure battleworld:kamp_rimba

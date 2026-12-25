@@ -1,1 +1,1 @@
-{"parent": "minecraft:block/cube_all", "textures": {"all": "battleworld:block/ranjau"}}
+{"textures":{"all":"battleworld:block/ranjau","particle":"battleworld:block/ranjau"},"elements":[{"from":[2,0,2],"to":[14,2,14],"faces":{"up":{"texture":"#all"},"down":{"texture":"#all","cullface":"down"},"north":{"texture":"#all"},"south":{"texture":"#all"},"east":{"texture":"#all"},"west":{"texture":"#all"}}}],"parent":"minecraft:block/block"}

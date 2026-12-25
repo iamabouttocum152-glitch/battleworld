@@ -130,12 +130,22 @@ public class TabibModel extends EntityModel<BwState> {
 				.texOffs(236, 0).addBox(-1.5f, 10.5f, -1.5f, 3f, 3f, 3f)
 				.texOffs(0, 17).addBox(-2.0f, 11.0f, -5.0f, 4f, 4f, 4f),
 				PartPose.offset(6f, -11f, 0f));
+		badan.addOrReplaceChild("a1", CubeListBuilder.create().texOffs(0, 40).addBox(4.2f, -6f, -2f, 3f, 6f, 4f).texOffs(0, 52).addBox(-4.5f, -12.5f, -3.2f, 9f, 1f, 6f), PartPose.ZERO);
+		kepala.addOrReplaceChild("a2", CubeListBuilder.create().texOffs(64, 40).addBox(-4f, -15f, -4f, 8f, 6f, 8f).texOffs(64, 54).addBox(-4.8f, -17f, -4.8f, 9f, 2f, 9f), PartPose.ZERO);
+		badan.addOrReplaceChild("b2", CubeListBuilder.create().texOffs(100, 52).addBox(-3.5f, -8f, -3.6f, 7f, 9f, 1f), PartPose.ZERO);
+		kepala.addOrReplaceChild("a3", CubeListBuilder.create().texOffs(128, 40).addBox(-4f, -5.6f, -5.2f, 8f, 2f, 1f), PartPose.ZERO);
+		badan.addOrReplaceChild("b3", CubeListBuilder.create().texOffs(192, 40).addBox(-4.6f, -12.2f, -2.9f, 9f, 11f, 6f), PartPose.ZERO);
 		return LayerDefinition.create(mesh, 256, 64);
 	}
 
 	@Override
 	public void setupAnim(BwState state) {
 		super.setupAnim(state);
+		root().getChild("badan").getChild("a1").visible = state.variant == 1;
+		root().getChild("badan").getChild("kepala").getChild("a2").visible = state.variant == 2;
+		root().getChild("badan").getChild("b2").visible = state.variant == 2;
+		root().getChild("badan").getChild("kepala").getChild("a3").visible = state.variant == 3;
+		root().getChild("badan").getChild("b3").visible = state.variant == 3;
 		float swing = net.minecraft.util.Mth.cos(state.walkAnimationPos * 0.6f) * state.walkAnimationSpeed;
 		root().getChild("kaki_kiri").xRot += swing;
 		root().getChild("kaki_kanan").xRot -= swing;
