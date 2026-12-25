@@ -73,7 +73,7 @@ public class BwWeapon extends Item {
 			case "belati" -> {
 				Vec3 dash = new Vec3(look.x, 0.1, look.z).normalize().scale(1.4);
 				player.push(dash.x, dash.y, dash.z);
-				player.hurtMarked = true;
+				player.syncVelocity = true;
 				beam(level, player, eye, look, 5, new DustParticleOptions(0x9dff2a, 1.4f), 5, new MobEffectInstance(MobEffects.POISON, 80, second ? 1 : 0));
 			}
 			case "tongkat" -> {
