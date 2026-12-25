@@ -689,7 +689,7 @@ public class BwMob extends PathfinderMob {
 		e.disableDrop();
 		e.setNoGravity(!gravity);
 		e.setDeltaMovement(velocity);
-		e.hurtMarked = true;
+		e.syncVelocity = true;
 		temps.put(e, life);
 	}
 
@@ -720,7 +720,7 @@ public class BwMob extends PathfinderMob {
 				for (int h = 0; h < 3; h++) prop(level, rel(i, h + 0.2, 3 - Math.abs(i) / 3.0), Blocks.COARSE_DIRT, Vec3.ZERO, false, 40 - h * 2);
 		} else if (type == Battleworld.GERGASI && move == 2 && t == hit) {
 			for (int i = 0; i < 8; i++)
-				for (int h = 0; h < 2; h++) prop(level, position().add(Math.cos(i * 0.785) * 2.5, h, Math.sin(i * 0.785) * 2.5), Blocks.ORANGE_STAINED_GLASS, Vec3.ZERO, false, 45);
+				for (int h = 0; h < 2; h++) prop(level, position().add(Math.cos(i * 0.785) * 2.5, h, Math.sin(i * 0.785) * 2.5), Blocks.STAINED_GLASS.pick(net.minecraft.world.item.DyeColor.ORANGE), Vec3.ZERO, false, 45);
 		} else if (type == Battleworld.TIRAN) {
 			if (move == 0 && t >= 8 && t <= hit) prop(level, rel(1, 1.5, (t - 8) * 0.6), Blocks.IRON_BARS, Vec3.ZERO, false, 4);
 			if (move == 2 && t == hit) for (int i = -2; i <= 2; i++) prop(level, rel(i, 1, 2), Blocks.IRON_BLOCK, Vec3.ZERO, false, 45);
@@ -731,7 +731,7 @@ public class BwMob extends PathfinderMob {
 		} else if (type == Battleworld.PEMULUNG && move == 1 && t == hit - 10) {
 			toss(level, Blocks.SHROOMLIGHT, target, head, 1);
 		} else if (type == Battleworld.TABIB && move == 1 && t == hit - 8) {
-			toss(level, Blocks.GRAY_WOOL, target, head, 1);
+			toss(level, Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.GRAY), target, head, 1);
 		} else if (type == Battleworld.KADAL && move == 0 && t == hit) {
 			toss(level, Blocks.SLIME_BLOCK, target, rel(0, 1, 1.5), 1);
 		}
@@ -760,7 +760,7 @@ public class BwMob extends PathfinderMob {
 					|| s.getDestroySpeed(level, p) < 0) continue;
 			FallingBlockEntity block = FallingBlockEntity.fall(level, p, s);
 			block.setDeltaMovement(0, power, 0);
-			block.hurtMarked = true;
+			block.syncVelocity = true;
 		}
 	}
 
@@ -782,7 +782,7 @@ public class BwMob extends PathfinderMob {
 			for (FallingBlockEntity rock : rocks) {
 				rock.setNoGravity(false);
 				rock.setDeltaMovement(d.x / 9.0, d.y / 10.0 + 0.2, d.z / 9.0);
-				rock.hurtMarked = true;
+				rock.syncVelocity = true;
 			}
 		}
 		if (t == hit + 10) {
