@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "battleworld:block/zirah", "y": 0}, "facing=east": {"model": "battleworld:block/zirah", "y": 90}, "facing=south": {"model": "battleworld:block/zirah", "y": 180}, "facing=west": {"model": "battleworld:block/zirah", "y": 270}}}

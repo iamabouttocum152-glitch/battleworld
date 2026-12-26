@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "battleworld:block/kulkas", "y": 0}, "facing=east": {"model": "battleworld:block/kulkas", "y": 90}, "facing=south": {"model": "battleworld:block/kulkas", "y": 180}, "facing=west": {"model": "battleworld:block/kulkas", "y": 270}}}

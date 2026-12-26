@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "battleworld:block/pot_tanaman", "y": 0}, "facing=east": {"model": "battleworld:block/pot_tanaman", "y": 90}, "facing=south": {"model": "battleworld:block/pot_tanaman", "y": 180}, "facing=west": {"model": "battleworld:block/pot_tanaman", "y": 270}}}

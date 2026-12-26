@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "battleworld:block/lampu_berdiri", "y": 0}, "facing=east": {"model": "battleworld:block/lampu_berdiri", "y": 90}, "facing=south": {"model": "battleworld:block/lampu_berdiri", "y": 180}, "facing=west": {"model": "battleworld:block/lampu_berdiri", "y": 270}}}

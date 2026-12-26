@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "battleworld:block/vas_emas", "y": 0}, "facing=east": {"model": "battleworld:block/vas_emas", "y": 90}, "facing=south": {"model": "battleworld:block/vas_emas", "y": 180}, "facing=west": {"model": "battleworld:block/vas_emas", "y": 270}}}

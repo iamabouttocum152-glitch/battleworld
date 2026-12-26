@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "battleworld:block/meja", "y": 0}, "facing=east": {"model": "battleworld:block/meja", "y": 90}, "facing=south": {"model": "battleworld:block/meja", "y": 180}, "facing=west": {"model": "battleworld:block/meja", "y": 270}}}

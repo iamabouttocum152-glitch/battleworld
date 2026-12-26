@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "battleworld:block/lemari", "y": 0}, "facing=east": {"model": "battleworld:block/lemari", "y": 90}, "facing=south": {"model": "battleworld:block/lemari", "y": 180}, "facing=west": {"model": "battleworld:block/lemari", "y": 270}}}
